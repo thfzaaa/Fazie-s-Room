@@ -1678,5 +1678,13 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matche
 render();
 })();</script>
 
+<style id="goals-static">
+/* Goals: tidak ada gerakan saat disentuh / di-hover */
+[data-view="tujuan"] .card,[data-view="tujuan"] .grid>.card{animation:none!important;transform:none!important;translate:none!important;rotate:none!important;scale:none!important;transition:box-shadow .2s!important}
+[data-view="tujuan"] .banner,[data-view="tujuan"] .hi,[data-view="tujuan"] .corner{animation:none!important}
+[data-view="tujuan"] .poster,[data-view="tujuan"] .op:nth-child(even) .poster{transform:none!important}
+[data-view="tujuan"] :is(button,.btn,.chip,.link,.x,a,summary,select,input,textarea,label,.card,.banner,.hi,img):is(:hover,:active,:focus-visible){transform:none!important;translate:none!important;scale:none!important;rotate:none!important}
+[data-view="tujuan"] .btn:is(:hover,:active){box-shadow:3px 3px 0 var(--ink)!important}
+</style>
 </body>
 </html>
