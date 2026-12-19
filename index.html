@@ -1324,7 +1324,7 @@ setTimeout(()=>{try{if(sessionStorage.getItem('fzb'))return;sessionStorage.setIt
 // 6. 3D tilt on home panel cards
 const P=$q('#panels');if(P&&!reduce){P.addEventListener('pointermove',e=>{const a=e.target.closest('a');if(!a||e.pointerType!=='mouse')return;const r=a.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;a.style.rotate=`${-y} ${x} 0 ${Math.hypot(x,y)*16}deg`});P.addEventListener('pointerout',e=>{const a=e.target.closest('a');if(a)a.style.rotate='none'})}
 // 7. keyboard shortcuts
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable||document.querySelector('dialog[open]'))return;
 const k=e.key.toLowerCase(),go={h:'beranda',g:'tujuan',s:'kuliah',a:'badge',f:'fokus'};
 if(go[k])location.hash=go[k];else if(k==='n'){const b=$q('[data-pe=add]');if(b){e.preventDefault();b.click()}}else if(k==='?')toast('Pintasan: H beranda · G goals · S campus · F fokus · A prestasi · N tambah PR')});
 })();
@@ -1450,7 +1450,7 @@ function vault(){const b=document.getElementById('board');if(!b)return;let h=doc
   const c=cfg(),set=new Set([c.n,c.n+1,c.n+2]);S.ops.forEach(o=>{const k=semOf(o);if(k)set.add(k)});const ks=[...set].sort((a,b)=>a-b),none=S.ops.filter(o=>!semOf(o)).length;
   if(!tab||(tab>0&&!set.has(tab))||(tab===-1&&!none))tab=c.n;
   const items=S.ops.filter(o=>tab===-1?!semOf(o):semOf(o)===tab).sort(byDl);
-  h.innerHTML=`<div class="card" style="margin-bottom:16px"><div class="row between"><h3>Rencana per Semester</h3><div class="row"><small>Semester sekarang</small><select id="scn" aria-label="Semester sekarang">${[1,2,3,4,5,6,7,8].map(k=>`<option ${k===c.n?'selected':''}>${k}</option>`).join('')}</select><small>mulai</small><input type="date" id="scs" value="${c.start}"></div></div><p><small>Temuan dari IG yang daftarnya semester depan? Pilih semesternya di kartu program, nanti otomatis masuk daftar ini dan kalender semester itu.</small></p><div class="row">${ks.map(k=>`<button class="chip ${tab===k?'on':''}" data-sem="${k}">Semester ${k} (${S.ops.filter(o=>semOf(o)===k).length})</button>`).join('')}${none?`<button class="chip ${tab===-1?'on':''}" data-sem="-1">Belum ditentukan (${none})</button>`:''}</div><p><small>${tab>0?range(tab):'Isi deadline atau pilih semester di kartu program.'}</small></p><ul>${items.map(o=>`<li><label><b>${o.dl?tgl(o.dl)+' ('+count(o.dl)+')':'Tanggal belum pasti'}</b> · ${esc(o.n)} <span class="tag" style="background:${CATS[o.cat][1]}">${CATS[o.cat][0]}</span> <small>${STATS[o.st]}</small></label><button class="link" data-see="${esc(o.n)}">Buka kartu</button></li>`).join('')||'<li><small>Belum ada program di semester ini.</small></li>'}</ul></div>`}
+  h.innerHTML=`<div class="card" style="margin-bottom:16px"><div class="row between"><h3>Rencana per Semester</h3><div class="row"><small>Semester sekarang</small><select id="scn" aria-label="Semester sekarang">${[1,2,3,4,5,6,7,8].map(k=>`<option ${k===c.n?'selected':''}>${k}</option>`).join('')}</select><small>mulai</small><input type="date" id="scs" value="${c.start}"></div></div><p><small>Temuan dari IG yang daftarnya semester depan? Pilih semesternya di kartu program, nanti otomatis masuk daftar ini dan kalender semester itu.</small></p><div class="row">${ks.map(k=>`<button class="chip ${tab===k?'on':''}" data-sem="${k}">Semester ${k} (${S.ops.filter(o=>semOf(o)===k).length})</button>`).join('')}${none?`<button class="chip ${tab===-1?'on':''}" data-sem="-1">Unassigned (${none})</button>`:''}</div><p><small>${tab>0?range(tab):'Isi deadline atau pilih semester di kartu program.'}</small></p><ul>${items.map(o=>`<li><label><b>${o.dl?tgl(o.dl)+' ('+count(o.dl)+')':'Tanggal belum pasti'}</b> · ${esc(o.n)} <span class="tag" style="background:${CATS[o.cat][1]}">${CATS[o.cat][0]}</span> <small>${STATS[o.st]}</small></label><button class="link" data-see="${esc(o.n)}">Buka kartu</button></li>`).join('')||'<li><small>Belum ada program di semester ini.</small></li>'}</ul></div>`}
 window.semCal=first=>{const up=document.getElementById('upcoming');if(!up)return;let h=document.getElementById('semcal');if(!h){h=document.createElement('div');h.id='semcal';h.className='card';up.closest('.card').after(h)}const k=ofDate(first),it=S.ops.filter(o=>semOf(o)===k).sort(byDl);h.innerHTML=`<h3>Semester ${k} Goals</h3><small>${range(k)}</small><ul>${it.map(o=>`<li><label><b>${o.dl?tgl(o.dl):'Tanggal belum pasti'}</b> ${esc(o.n)} <small>${STATS[o.st]}</small></label></li>`).join('')||'<li><small>Belum ada program untuk semester ini. Tambahkan di Vault.</small></li>'}</ul>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sem]');if(b){tab=+b.dataset.sem;vault()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.fz==='sem'){const o=S.ops.find(x=>x.id===t.closest('[data-oid]').dataset.oid);if(o){o.sem=+t.value||0;update();toast(o.sem?'Masuk daftar Semester '+o.sem:'Semester otomatis dari deadline')}}
@@ -1458,6 +1458,9 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 const r1=render;render=function(){r1();try{vault()}catch(e){}};
 const cl1=clean;clean=function(d){const r=cl1(d);(r.ops||[]).forEach((o,i)=>{o.sem=Math.max(0,Math.min(12,+((d.ops||[])[i]||{}).sem||0))});if(d.semcfg&&/^\d{4}-\d\d-\d\d$/.test(d.semcfg.start))r.semcfg={n:Math.max(1,Math.min(14,+d.semcfg.n||1)),start:d.semcfg.start};return r};
 try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');(raw.ops||[]).forEach(x=>{const o=S.ops.find(y=>y.id===x.id);if(o)o.sem=Math.max(0,Math.min(12,+x.sem||0))});if(raw.semcfg)S.semcfg=raw.semcfg}catch(e){}
+{const ex=(o,s)=>{if(s.sem!==undefined)o.sem=Math.max(0,Math.min(12,+s.sem||0));if(typeof s.ben==='string')o.ben=s.ben.slice(0,1000);o.ms=Array.isArray(s.ms)?s.ms.filter(m=>m&&typeof m.t==='string'&&m.t.trim()).slice(0,40).map(m=>({id:uid(),t:m.t.slice(0,100),d:!!m.d})):[]};
+const cl9=clean;clean=function(d){const r=cl9(d);(r.ops||[]).forEach((o,i)=>ex(o,(d.ops||[])[i]||{}));return r};
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');(raw.ops||[]).forEach((x,i)=>{if(S.ops[i])ex(S.ops[i],x)})}catch(e){}}
 render();
 })();
 </script><script id="sa-semform">(()=>{
@@ -1485,7 +1488,7 @@ let gt=0;
 function gsem(){const c=semCfg(),set=new Set([c.n,c.n+1,c.n+2]);S.ops.forEach(o=>{const k=semOf(o);if(k)set.add(k)});const none=S.ops.filter(o=>!semOf(o)).length,ks=[...set].sort((a,b)=>a-b);
  if(!gt||(gt>0&&!set.has(gt))||(gt===-1&&!none))gt=c.n;
  const it=S.ops.filter(o=>gt===-1?!semOf(o):semOf(o)===gt).sort((a,b)=>(a.dl||'9').localeCompare(b.dl||'9'));
- box.innerHTML=`<div class="row between"><div class="row">${ks.map(k=>`<button class="chip ${gt===k?'on':''}" data-gs="${k}">Semester ${k} (${S.ops.filter(o=>semOf(o)===k).length})</button>`).join('')}${none?`<button class="chip ${gt===-1?'on':''}" data-gs="-1">Belum ditentukan (${none})</button>`:''}</div><button class="btn" data-act="new">+ Tambah goal</button></div><p><small>${gt>0?semRange(gt):'Pilih semester atau isi deadline di kartu goal.'}</small></p><div class="grid">${it.map(opCard).join('')||'<p>Belum ada goal di semester ini. Klik Tambah goal.</p>'}</div>`}
+ box.innerHTML=`<div class="row between"><div class="row">${ks.map(k=>`<button class="chip ${gt===k?'on':''}" data-gs="${k}">Semester ${k} (${S.ops.filter(o=>semOf(o)===k).length})</button>`).join('')}${none?`<button class="chip ${gt===-1?'on':''}" data-gs="-1">Unassigned (${none})</button>`:''}</div><button class="btn" data-act="new">+ Add goal</button></div><p><small>${gt>0?semRange(gt):'Pick a semester, or set a deadline on a goal card.'}</small></p><div class="grid">${it.map(opCard).join('')||'<p>No goals in this semester yet. Click Add goal.</p>'}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gs]');if(b){gt=+b.dataset.gs;gsem()}});
 const r2=render;render=function(){r2.apply(this,arguments);try{gsem()}catch(x){}};
 const f=document.getElementById('opform');
@@ -1569,14 +1572,7 @@ function week7(){const box=document.getElementById('wk7');if(!box)return;const T
   out+=`<div class="wkd"><b>${i===0?'Today · ':i===1?'Tomorrow · ':''}${fmt(d)}</b><ul>${it.join('')}</ul></div>`}
  let bk='';try{const l=+localStorage.getItem('fazieLastExport')||0,dd=l?Math.floor((Date.now()-l)/864e5):-1;if(dd<0||dd>=7)bk=`<div class="row"><small>⚠ ${dd<0?'No backup yet.':'Last backup '+dd+' days ago.'} Your data lives only in this browser.</small><button class="chip" data-act="export">Export backup</button></div>`}catch(e){}
  box.innerHTML=`<div class="row between"><small>${n?n+' item'+(n>1?'s':'')+' in the next 7 days':''}</small><button class="chip" data-go="kalender" data-d="${T}">Open calendar</button></div>${out||'<p>Nothing scheduled this week. Enjoy the breathing room.</p>'}${bk}`}
-/* ---- Goal cards: calendar link + quick requirements ---- */
-const QUICK=['CV','Transcript','Motivation letter','Recommendation letter','Portfolio','ID card (KTP)','Student ID'];
-const START=[['CV','Transcript','Motivation letter','Recommendation letter','ID card (KTP)'],['CV','Transcript','Portfolio','Cover letter','Recommendation letter'],['CV','Transcript','Motivation letter','Recommendation letter','ID card (KTP)','Proof of enrollment','Essay'],['Team roster','Student ID','Proposal / submission','Portfolio'],['CV','Student ID','Motivation letter'],['CV','Motivation letter','Student ID']];
-function enh(){document.querySelectorAll('#gsem article.op').forEach(a=>{
- const dl=a.querySelector('input[data-fz=dl]'),row=dl&&dl.closest('.row');
- if(row&&dl.value&&!row.querySelector('[data-gocal]'))row.insertAdjacentHTML('beforeend',`<button class="link" data-gocal="${dl.value}">📅 View in calendar</button>`);
- const f=a.querySelector('details form.mini');
- if(f&&!a.querySelector('.qreq'))f.insertAdjacentHTML('afterend',`<div class="qreq"><small>Quick add requirements</small><div class="row"><button class="chip" data-reqadd="*">✨ Starter checklist</button>${QUICK.map(q=>`<button class="chip" data-reqadd="${q}">${q}</button>`).join('')}</div></div>`)})}
+function enh(){}
 /* ---- Campus jump menu ---- */
 const main=document.querySelector('main'),cn=document.createElement('nav');cn.id='cn';cn.setAttribute('aria-label','Campus sections');
 const CN=[['kalender','📅 Calendar'],['jadwal','🗓️ Schedule'],['pr','📝 Homework'],['materi','📚 Materials'],['ipk','🏆 GPA'],['fokus','⏱️ Focus']];
@@ -1591,17 +1587,95 @@ document.addEventListener('click',e=>{const T=e.target;
  let b=T.closest('[data-cn]');if(b){const s=main.querySelector(`[data-view="${b.dataset.cn}"]`);s&&s.scrollIntoView({behavior:'smooth',block:'start'});return}
  b=T.closest('[data-og]');if(b){openGoal(b.dataset.og);return}
  b=T.closest('[data-gocal]');if(b){openCal(b.dataset.gocal);return}
- b=T.closest('[data-addgoal]');if(b){const d=b.dataset.addgoal;form();const f=document.getElementById('opform');f.elements.dl.value=d;f.elements.dl.dispatchEvent(new Event('change'));return}
+ b=T.closest('[data-addgoal]');if(b){window.startNewGoal(b.dataset.addgoal);return}
  b=T.closest('[data-imp]');if(b){document.getElementById('import').click();return}
  b=T.closest('#wk7 [data-go]');if(b&&!T.closest('[data-act=export]')){const g=b.dataset.go;if(g.startsWith('goal:'))openGoal(g.slice(5));else if(g==='kalender')openCal(b.dataset.d||t0());else location.hash=g;return}
- b=T.closest('[data-reqadd]');if(b){const a=b.closest('[data-oid]'),o=a&&S.ops.find(x=>x.id===a.dataset.oid);if(!o)return;
-  const v=b.dataset.reqadd,names=v==='*'?START[o.cat]||START[0]:[v];let n=0;
-  names.forEach(x=>{if(!o.req.some(r=>r.t.toLowerCase()===x.toLowerCase())){o.req.push(item(x));n++}});open.add(o.id);update();toast(n?`Added ${n} requirement${n>1?'s':''}`:'Already on the list')}});
+});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const b=e.target.closest&&e.target.closest('#wk7 [data-go]');if(b)b.click()});
 /* ---- Hooks ---- */
 const rI=render;render=function(){rI.apply(this,arguments);try{week7();enh()}catch(e){console.error(e)}};
 const gs=document.getElementById('gsem');if(gs)new MutationObserver(()=>{try{enh()}catch(e){}}).observe(gs,{childList:true});
 render();draw2();
+})();</script>
+
+<style>
+.gc{display:flex;flex-direction:column;gap:10px;min-width:0}
+.gc label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.82rem}
+.gc label.f>span{opacity:.8}
+.gc input[type=text],.gc input[type=url],.gc input[type=date],.gc select,.gc textarea{width:100%;box-sizing:border-box;min-width:0}
+.gc .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:440px){.gc .two{grid-template-columns:1fr}}
+.gc .when{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gc .foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gc .unsaved{font-size:.78rem;color:#b4530a;display:none}
+.gc[data-dirty="1"] .unsaved{display:inline}
+.gc[data-dirty="1"] [data-gsave]{box-shadow:0 0 0 3px #F59F0066}
+.gc ul{padding:0;margin:4px 0}
+.gc .ms li{display:flex;align-items:center;gap:8px;list-style:none;padding:2px 0}
+.gc .ms li.done span{text-decoration:line-through;opacity:.6}
+.gc.new{border:2px dashed var(--honey,#F59F00)}
+.gc .hint{font-size:.78rem;opacity:.75;margin:0}
+</style>
+<script id="sa-goalcard">(()=>{
+if(typeof S==='undefined'||!document.getElementById('gsem'))return;
+const DRAFT={},PP={};let NEWG=null;
+const cdt=dl=>!dl?'No deadline':days(dl)<0?'Overdue':days(dl)===0?'Today!':'D-'+days(dl);
+const F=(label,inner)=>`<label class="f"><span>${label}</span>${inner}</label>`;
+const reqLi=(o,x)=>`<li><label><input type="checkbox" data-key="o:${o.id}" data-id="${x.id}" ${x.d?'checked':''}></label><span contenteditable="true" data-fz="rt" data-rid="${x.id}" spellcheck="false">${esc(x.t)}</span>${x.att?`<a class="chip" href="${x.att.data}" download="${esc(x.att.name)}">📎 ${esc(x.att.name)}</a><button class="x" data-fz="rmreq" data-rid="${x.id}" aria-label="Remove attachment">✕</button>`:`<label class="chip">📎<input type="file" data-fz="ratt" data-rid="${x.id}" hidden></label>`}<button class="x" data-act="delitem" data-key="o:${o.id}" data-id="${x.id}" aria-label="Remove">✕</button></li>`;
+function card(o,isNew){
+ const id=o.id,ms=o.ms||[],src=(id in PP)?PP[id]:(o.poster||''),soon=o.dl&&days(o.dl)>=0&&days(o.dl)<=7;
+ const mig=(!isNew&&o.ben===undefined&&o.note)?`<button type="button" class="link" data-mvben>Move my note to Benefits</button>`:'';
+ const upper=`<div data-pbox ${src?'':'hidden'}><img class="poster" alt="Poster" src="${esc(src)}" data-gf-prev ${!(id in PP)&&o.poster?'data-fz="zoom"':''}></div>`
+ +F('Goal title',`<input type="text" data-gf="n" maxlength="100" value="${esc(o.n||'')}" placeholder="e.g. Djarum Beasiswa Plus">`)
+ +`<div class="when">${F('Target date',`<input type="date" data-gf="dl" value="${o.dl||''}">`)}${isNew?'':`<div><b class="${soon?'soon':''}">${cdt(o.dl)}</b>${o.dl?` <button type="button" class="link" data-gocal="${o.dl}">📅 View in calendar</button>`:''}</div>`}</div>`
+ +`<div class="two">${F('Category',`<select data-gf="cat">${CATS.map((c,i)=>`<option value="${i}" ${i===(o.cat||0)?'selected':''}>${c[0]}</option>`).join('')}</select>`)}${F('Semester',`<select data-gf="sem">${semOpts(o)}</select>`)}</div>`
+ +F('Source link (IG/web)',`<input type="url" data-gf="u" placeholder="https://" value="${esc(o.u||'')}">`)+(o.u?`<a href="${esc(o.u)}" target="_blank" rel="noopener">Open source ↗</a>`:'')
+ +`<div class="row"><label class="chip">🖼 Poster<input type="file" accept="image/*" data-gf-file hidden></label><button type="button" class="link" data-gf-rmposter ${src?'':'hidden'}>Remove poster</button></div>`
+ +F('Benefits',`<textarea rows="3" data-gf="ben" maxlength="1000" placeholder="e.g. Rp 1.000.000/month, soft skills training, mentoring">${esc(o.ben||'')}</textarea>`)+mig
+ +F('Notes',`<textarea rows="2" data-gf="note" maxlength="500" placeholder="Anything else worth remembering…">${esc(o.note||'')}</textarea>`);
+ if(isNew)return `<article class="card op gc new" data-oid="new" data-new="1">${upper}<p class="hint">Milestones and requirements can be added right after you save.</p><div class="foot"><button type="button" class="btn" data-gsave="new">Save</button><button type="button" class="link" data-gcancel>Cancel</button><span class="unsaved">Unsaved changes</span></div></article>`;
+ const msDone=ms.filter(m=>m.d).length;
+ return `<article class="card op gc" data-oid="${id}">${upper}
+ <div class="foot"><select data-status="${id}" aria-label="Status">${STATS.map((t,j)=>`<option value="${j}" ${j===o.st?'selected':''}>${t}</option>`).join('')}</select>${o.st<4?`<button type="button" class="btn" data-act="next" data-id="${id}">Next stage</button>`:''}</div>
+ <details data-open="ms:${id}" ${open.has('ms:'+id)?'open':''}><summary>Milestones (${msDone}/${ms.length})</summary><ul class="ms">${ms.map(m=>`<li class="${m.d?'done':''}"><input type="checkbox" data-msck="${m.id}" ${m.d?'checked':''}><span>${esc(m.t)}</span><button type="button" class="x" data-msdel="${m.id}" aria-label="Remove milestone">✕</button></li>`).join('')||'<li><small>No milestones yet. Add steps like “Submit documents” or “Interview”.</small></li>'}</ul><form class="mini" data-msadd="${id}"><input required maxlength="100" placeholder="New milestone"><button class="chip">Add</button></form></details>
+ <details data-open="${id}" ${open.has(id)?'open':''}><summary>Requirements (${ticked(o.req)}/${o.req.length})</summary><ul>${o.req.map(x=>reqLi(o,x)).join('')}</ul><form class="mini" data-add="o:${id}"><input required maxlength="100" placeholder="New requirement"><button class="chip">Add</button></form><div class="row"><label class="chip">📎 Attachment<input type="file" data-fz="att" hidden></label></div>${(o.att||[]).map(a=>`<div><a href="${a.data}" download="${esc(a.name)}">📎 ${esc(a.name)}</a> <button class="x" data-fz="rmatt" data-id="${a.id}">✕</button></div>`).join('')}</details>
+ <div class="foot"><button type="button" class="btn" data-gsave="${id}">Save</button><span class="unsaved">Unsaved changes</span><button type="button" class="link" data-act="delop" data-id="${id}">Delete</button></div></article>`}
+window.opCard=o=>card(o,false);
+/* drafts survive re-renders and tab switches */
+function applyDrafts(){document.querySelectorAll('#gsem .gc').forEach(a=>{const id=a.dataset.oid,d=DRAFT[id];if(d)for(const k in d){const el=a.querySelector(`[data-gf="${k}"]`);if(el&&el.value!==d[k])el.value=d[k]}if(d||(id in PP))a.dataset.dirty='1'})}
+function enhNew(force){let c=document.querySelector('#gsem .gc.new');if(!NEWG){c&&c.remove();return}if(c&&!force)return;c&&c.remove();const g=document.querySelector('#gsem .grid');if(!g)return;
+ g.insertAdjacentHTML('afterbegin',card({id:'new',n:'',u:'',cat:0,dl:NEWG.dl,sem:NEWG.sem,ben:'',note:'',req:[],ms:[]},true));applyDrafts();
+ if(force){const t=g.querySelector('.gc.new [data-gf="n"]');if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}}}
+window.startNewGoal=d=>{const on=document.querySelector('#gsem [data-gs].on'),k=on?+on.dataset.gs:0;NEWG={dl:/^\d{4}-\d\d-\d\d$/.test(d||'')?d:'',sem:k>0?k:0};delete DRAFT.new;delete PP.new;
+ if(location.hash!=='#tujuan')location.hash='tujuan';setTimeout(()=>enhNew(true),80)};
+const fPrev=form;form=function(o){if(o)return;window.startNewGoal()};
+const rI2=render;render=function(){rI2.apply(this,arguments);try{enhNew();applyDrafts()}catch(e){console.error(e)}};
+new MutationObserver(()=>{try{enhNew();applyDrafts()}catch(e){}}).observe(document.getElementById('gsem'),{childList:true});
+/* record drafts (no re-render while typing) */
+const rec=e=>{const el=e.target;if(!el.matches||!el.matches('.gc [data-gf]'))return;const a=el.closest('.gc'),id=a.dataset.oid;(DRAFT[id]=DRAFT[id]||{})[el.dataset.gf]=el.value;a.dataset.dirty='1'};
+document.addEventListener('input',rec);document.addEventListener('change',rec);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.gc [data-gf="n"]')){e.preventDefault();e.target.closest('.gc').querySelector('[data-gsave]').click()}});
+/* poster */
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('.gc [data-gf-file]'))return;const a=t.closest('.gc'),id=a.dataset.oid,file=t.files[0];if(!file)return;
+ if(file.size>1048576){toast('Pick an image under 1 MB');t.value='';return}
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);let d=cv.toDataURL('image/jpeg',.85);if(d.length>650000)d=cv.toDataURL('image/jpeg',.6);PP[id]=d;showPoster(a,d)};im.src=r.result};r.readAsDataURL(file)});
+function showPoster(a,src){const b=a.querySelector('[data-pbox]'),im=a.querySelector('[data-gf-prev]'),rm=a.querySelector('[data-gf-rmposter]');im.src=src||'';im.removeAttribute('data-fz');b.hidden=!src;rm.hidden=!src;a.dataset.dirty='1'}
+/* clicks */
+document.addEventListener('click',e=>{const T=e.target;let b;
+ if(b=T.closest('[data-gf-rmposter]')){const a=b.closest('.gc');PP[a.dataset.oid]='';showPoster(a,'');return}
+ if(b=T.closest('[data-gcancel]')){NEWG=null;delete DRAFT.new;delete PP.new;enhNew();return}
+ if(b=T.closest('[data-mvben]')){const a=b.closest('.gc'),o=S.ops.find(x=>x.id===a.dataset.oid);if(!o)return;o.ben=o.note;o.note='';delete DRAFT[o.id];update();toast('Moved to Benefits ✓');return}
+ if(b=T.closest('[data-msdel]')){const a=b.closest('.gc'),o=S.ops.find(x=>x.id===a.dataset.oid);if(!o)return;o.ms=(o.ms||[]).filter(m=>m.id!==b.dataset.msdel);open.add('ms:'+o.id);update();return}
+ if(b=T.closest('[data-gsave]')){const a=b.closest('.gc'),id=a.dataset.oid,isNew=a.dataset.new==='1';const g=k=>{const el=a.querySelector(`[data-gf="${k}"]`);return el?el.value:''};
+  const n=g('n').trim();if(!n){toast('Give your goal a title first');a.querySelector('[data-gf="n"]').focus();return}
+  let u=g('u').trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+  const v={n:n.slice(0,100),u,dl:/^\d{4}-\d\d-\d\d$/.test(g('dl'))?g('dl'):'',cat:Math.max(0,Math.min(5,+g('cat')||0)),sem:Math.max(0,Math.min(12,+g('sem')||0)),ben:g('ben').slice(0,1000),note:g('note').slice(0,500)};
+  let o;if(isNew){o={id:uid(),goal:'',st:0,req:[],att:[],ms:[],poster:'',...v};S.ops.push(o);NEWG=null}else{o=S.ops.find(x=>x.id===id);if(!o)return;Object.assign(o,v)}
+  if(id in PP){o.poster=PP[id];delete PP[id]}delete DRAFT[id];update();toast('Saved ✓');return}});
+/* milestones */
+document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('form[data-msadd]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const o=S.ops.find(x=>x.id===f.dataset.msadd),t=f.querySelector('input').value.trim();if(!o||!t)return;(o.ms=o.ms||[]).push({id:uid(),t:t.slice(0,100),d:false});open.add('ms:'+o.id);update()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-msck]'))return;const o=S.ops.find(x=>x.id===t.closest('.gc').dataset.oid),m=o&&(o.ms||[]).find(x=>x.id===t.dataset.msck);if(!m)return;m.d=t.checked;open.add('ms:'+o.id);update()});
+render();
 })();</script>
 
 </body>
