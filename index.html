@@ -1950,7 +1950,13 @@ html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) #badges{gap:16px!impor
 html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) .badge{opacity:1!important;filter:none!important;padding:16px!important;gap:16px!important}
 html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) .badge img{background:#F1EBEB!important;border-radius:12px!important;padding:6px!important;width:84px!important;height:84px!important;object-fit:contain!important;box-sizing:border-box;flex:none}
 html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) .badge.locked img{filter:grayscale(1)!important;opacity:.75!important}
+html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) main li{display:flex!important;flex-wrap:wrap!important;align-items:flex-start;justify-content:flex-start;gap:4px 10px}
+html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) main li>*{flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;margin:0!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;text-align:left!important}
+html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) main li input[type=checkbox]{width:18px!important;height:18px;flex:none!important}
+html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) main li>label{display:flex!important;gap:8px;align-items:flex-start;flex:1 1 100%!important}
+html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) main li>small{opacity:.75}
 </style>
+<style>@media(max-width:600px){#hello{width:92vw!important;max-width:92vw!important}}</style>
 <script id="kotak-js">(()=>{const tag=()=>document.querySelectorAll('main *:not(.box,img,input,select,textarea,.btn,.chip,i,span,small,b),#topbar').forEach(e=>{
 if(e.offsetWidth<34||e.offsetHeight<34||e.closest('#cn,[data-cn]'))return;const c=getComputedStyle(e);
 if(/^rgba?\(241, 235, 235(\)|, 0?\.[5-9])/.test(c.backgroundColor)||(e.matches('#moods button,#panels a,.tile,.card,#anchor,#heat,#level')))e.classList.add('box')});
