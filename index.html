@@ -1138,7 +1138,7 @@ function goals(){
 // ===== Vault
 const board0=board;
 const reqLi=(o,x)=>`<li><label><input type="checkbox" data-key="o:${o.id}" data-id="${x.id}" ${x.d?'checked':''}></label><span contenteditable="true" data-fz="rt" data-rid="${x.id}" spellcheck="false">${esc(x.t)}</span>${x.att?`<a class="chip" href="${x.att.data}" download="${esc(x.att.name)}">📎 ${esc(x.att.name)}</a><button class="x" data-fz="rmreq" data-rid="${x.id}" aria-label="Hapus lampiran">✕</button>`:`<label class="chip">📎<input type="file" data-fz="ratt" data-rid="${x.id}" hidden></label>`}<button class="x" data-act="delitem" data-key="o:${o.id}" data-id="${x.id}" aria-label="Hapus">✕</button></li>`;
-const opCard=o=>`<article class="card op" data-oid="${o.id}">${o.poster?`<img class="poster" src="${o.poster}" alt="Poster ${esc(o.n)}" data-fz="zoom">`:''}<h3 contenteditable="true" data-fz="title" spellcheck="false">${esc(o.n)}</h3><div class="row"><input type="date" value="${o.dl}" data-fz="dl" aria-label="Deadline"><b class="${o.dl&&days(o.dl)>=0&&days(o.dl)<=7?'soon':''}">${count(o.dl)}</b></div><select data-fz="cat" aria-label="Kategori">${CATS.map((c,i)=>`<option value="${i}" ${i===o.cat?'selected':''}>${c[0]}</option>`).join('')}</select><select data-fz="goal" aria-label="Mendukung tujuan"><option value="">Supports goal: -</option>${S.goals.map(g=>`<option ${g.t===o.goal?'selected':''}>${esc(g.t)}</option>`).join('')}</select>${window.semOpts?'<select data-fz="sem" aria-label="Semester">'+semOpts(o)+'</select>':''}<input type="url" data-fz="u" placeholder="Link sumber (IG/web)" value="${esc(o.u)}">${o.u?`<a href="${esc(o.u)}" target="_blank" rel="noopener">Buka sumber ↗</a>`:''}<textarea rows="2" data-fz="note" placeholder="Catatan bebas…">${esc(o.note||'')}</textarea><div class="row"><label class="chip">🖼 Poster<input type="file" accept="image/*" data-fz="poster" hidden></label>${o.poster?'<button class="link" data-fz="noposter">Hapus poster</button>':''}</div><select data-status="${o.id}" aria-label="Status">${STATS.map((t,j)=>`<option value="${j}" ${j===o.st?'selected':''}>${t}</option>`).join('')}</select><details data-open="${o.id}" ${open.has(o.id)?'open':''}><summary>Syarat berkas (${ticked(o.req)}/${o.req.length})</summary><ul>${o.req.map(x=>reqLi(o,x)).join('')}</ul><form class="mini" data-add="o:${o.id}"><input required maxlength="100" placeholder="Syarat baru"><button class="chip">Tambah</button></form><div class="row"><label class="chip">📎 Lampiran umum<input type="file" data-fz="att" hidden></label></div>${(o.att||[]).map(a=>`<div><a href="${a.data}" download="${esc(a.name)}">📎 ${esc(a.name)}</a> <button class="x" data-fz="rmatt" data-id="${a.id}">✕</button></div>`).join('')}</details>${o.st<4?`<button class="btn" data-act="next" data-id="${o.id}">Lanjut tahap</button>`:''}<button class="link" data-act="delop" data-id="${o.id}">Hapus</button></article>`;window.opCard=opCard;
+var opCard=o=>`<article class="card op" data-oid="${o.id}">${o.poster?`<img class="poster" src="${o.poster}" alt="Poster ${esc(o.n)}" data-fz="zoom">`:''}<h3 contenteditable="true" data-fz="title" spellcheck="false">${esc(o.n)}</h3><div class="row"><input type="date" value="${o.dl}" data-fz="dl" aria-label="Deadline"><b class="${o.dl&&days(o.dl)>=0&&days(o.dl)<=7?'soon':''}">${count(o.dl)}</b></div><select data-fz="cat" aria-label="Kategori">${CATS.map((c,i)=>`<option value="${i}" ${i===o.cat?'selected':''}>${c[0]}</option>`).join('')}</select><select data-fz="goal" aria-label="Mendukung tujuan"><option value="">Supports goal: -</option>${S.goals.map(g=>`<option ${g.t===o.goal?'selected':''}>${esc(g.t)}</option>`).join('')}</select>${window.semOpts?'<select data-fz="sem" aria-label="Semester">'+semOpts(o)+'</select>':''}<input type="url" data-fz="u" placeholder="Link sumber (IG/web)" value="${esc(o.u)}">${o.u?`<a href="${esc(o.u)}" target="_blank" rel="noopener">Buka sumber ↗</a>`:''}<textarea rows="2" data-fz="note" placeholder="Catatan bebas…">${esc(o.note||'')}</textarea><div class="row"><label class="chip">🖼 Poster<input type="file" accept="image/*" data-fz="poster" hidden></label>${o.poster?'<button class="link" data-fz="noposter">Hapus poster</button>':''}</div><select data-status="${o.id}" aria-label="Status">${STATS.map((t,j)=>`<option value="${j}" ${j===o.st?'selected':''}>${t}</option>`).join('')}</select><details data-open="${o.id}" ${open.has(o.id)?'open':''}><summary>Syarat berkas (${ticked(o.req)}/${o.req.length})</summary><ul>${o.req.map(x=>reqLi(o,x)).join('')}</ul><form class="mini" data-add="o:${o.id}"><input required maxlength="100" placeholder="Syarat baru"><button class="chip">Tambah</button></form><div class="row"><label class="chip">📎 Lampiran umum<input type="file" data-fz="att" hidden></label></div>${(o.att||[]).map(a=>`<div><a href="${a.data}" download="${esc(a.name)}">📎 ${esc(a.name)}</a> <button class="x" data-fz="rmatt" data-id="${a.id}">✕</button></div>`).join('')}</details>${o.st<4?`<button class="btn" data-act="next" data-id="${o.id}">Lanjut tahap</button>`:''}<button class="link" data-act="delop" data-id="${o.id}">Hapus</button></article>`;window.opCard=opCard;
 board=function(){const q=$('#q').value.toLowerCase(),fm=$('#fm').value,fc=$('#fc').value,fs=$('#fs').value;
   const a=S.ops.filter(o=>o.n.toLowerCase().includes(q)&&(!fm||o.dl.slice(5,7)===fm)&&(fc===''||o.cat==fc)&&(fs===''||o.st==fs)).sort((x,y)=>(x.dl||'9').localeCompare(y.dl||'9'));
   $('#board').innerHTML=STATS.map((s,i)=>{const l=a.filter(o=>o.st===i);return `<div class="col"><h3>${s} (${l.length})</h3>${l.map(opCard).join('')}</div>`}).join('')};
@@ -1833,5 +1833,53 @@ const cl=clean;clean=function(d){const r=cl(d);(r.ops||[]).forEach((o,i)=>{const
 try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');(raw.ops||[]).forEach((x,i)=>{const o=S.ops[i];if(o)(x.req||[]).forEach((q,j)=>{if(o.req[j]&&(q.k==='a'||q.k==='s'))o.req[j].k=q.k})})}catch(e){}
 render();
 })();</script>
+<style id="gold-formal">
+:root{--bg:#FAF7EF!important;--cream:#F6EFDC!important;--lemon:#E3C46A!important;--sun:#C9A032!important;--honey:#8C6A12!important;--ink:#262016!important;--line:#E6DCC0!important}
+html body{background:#FAF7EF!important;color:#262016!important}
+html body h1,html body h2,html body h3,.brand,#topbar b,#side .sb{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;letter-spacing:-.02em!important}
+#side{background:#262016!important;color:#F6EFDC!important;border-right:3px solid #C9A032!important;box-shadow:none!important}
+#side .sb,#side a,#side button.sl{color:#F6EFDC!important}#side small{color:#D8B755!important;text-transform:none;letter-spacing:0;font-size:12px}
+#side a,#side button.sl{border-radius:8px!important}#side a:hover,#side button.sl:hover{background:#3A3122!important;transform:none!important}
+#side a.on{background:#C9A032!important;border-color:#C9A032!important;color:#1D180F!important;box-shadow:none!important}#side a.on svg{color:#1D180F!important}
+#topbar{background:#fffdf8!important;border:1px solid #E6DCC0!important;border-radius:10px!important;box-shadow:none!important}
+html body .hero{background:#D4AF45!important;border-radius:12px!important;box-shadow:none!important}.hero::before{display:none!important}
+html body .btn,html body .btn.big{background:#C9A032!important;color:#1D180F!important;border-radius:8px!important;box-shadow:none!important}
+html body .hero .btn{background:#262016!important;color:#F6EFDC!important}
+html body .btn.alt,html body .chip,#topbar button{background:#fffdf8!important;border:1px solid #D9C993!important;border-radius:8px!important;box-shadow:none!important}
+html body .chip.on{background:#262016!important;color:#F1D57E!important;border-color:#262016!important}
+html body .card,html body .col,html body .banner,html body #anchor,html body #nf,html body .timer,html body #level,html body #heat,html body #notes .card{background:#fffdf8!important;border:1px solid #E6DCC0!important;border-radius:12px!important;box-shadow:0 2px 8px #2620160d!important;backdrop-filter:none!important}
+html body input,html body select,html body textarea{border:1px solid #D9C993!important;border-radius:8px!important}
+html body #panels a,html body .panels a{background:#262016!important;border:1px solid #C9A032!important;border-radius:12px!important;box-shadow:none!important}
+html body dialog{border:0!important;border-top:6px solid #C9A032!important;border-radius:14px!important;background:#fffdf8!important}
+html body main section>h2{background:linear-gradient(#C9A032,#C9A032) left bottom/44px 3px no-repeat!important}
+html body .bar i{background:#C9A032!important}html body .ticker,html body footer{background:#262016!important;border-radius:10px}
+#gsem .grid{align-items:start}
+html body .tile{background:#fffdf8!important;border:1px solid #E6DCC0!important;border-radius:12px!important}
+html body .tile:hover,html body .tile:focus-visible{border-color:#C9A032!important;outline:2px solid #C9A032}
+.tile .pz{background:#F6EFDC!important}.tile img{object-fit:contain!important}
+.tile .ph{background:#C9A032!important;color:#262016!important}.tile b{border-top:2px solid #C9A032}
+html body dialog#gm{padding:0!important;color:#262016}
+html body #gm h2{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-weight:800!important}
+html body #gm .hd{background:#262016!important;color:#F6EFDC;border:0}
+html body #gm .hd h2{color:#F1D57E!important}#gm .hd a{color:#F1D57E!important}#gm .hd .meta span{color:#262016}
+html body #gm .meta .dd{background:#C9A032!important;border-color:#C9A032!important}
+html body #gm .sec{background:#fff!important;border:1px solid #E6DCC0!important;border-left:4px solid #C9A032!important;border-radius:8px!important}
+#gm .sec h4{color:#6E530D!important;text-transform:none!important;letter-spacing:0!important;font-size:1.05rem!important}
+#gm ol.st li::before{background:#C9A032!important}#gm input[type=checkbox]{accent-color:#8C6A12!important}
+#gm .hd img{object-fit:contain!important;background:#fff!important}
+/* emas terang: tegas tapi tidak gelap */
+#side{background:linear-gradient(180deg,#F7E08A,#E6B93A)!important;color:#2B2212!important;border-right:3px solid #B8891A!important}
+#side .sb,#side a,#side button.sl,#side small{color:#2B2212!important}
+#side a:hover,#side button.sl:hover{background:#ffffff80!important}
+#side a.on{background:#fffdf8!important;border-color:#9C7414!important}
+html body .hero{background:#F0CC55!important}html body .hero .btn{background:#fffdf8!important;color:#2B2212!important}
+html body .chip.on{background:#F0CC55!important;color:#2B2212!important;border-color:#9C7414!important}
+html body #panels a,html body .panels a,html body #panels a h3,html body .panels a p{color:#2B2212!important}
+html body #panels a,html body .panels a{background:#F8E7A6!important}
+html body .ticker,html body footer{background:#F0CC55!important;color:#2B2212!important}
+html body #gm .hd{background:linear-gradient(135deg,#F8E7A6,#E9C24A)!important;color:#2B2212}
+html body #gm .hd h2,#gm .hd a{color:#2B2212!important}
+html body #gm .meta .dd{background:#fffdf8!important}
+</style>
 </body>
 </html>
