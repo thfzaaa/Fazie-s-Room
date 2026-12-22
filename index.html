@@ -505,6 +505,9 @@ body[data-grp] main>section[data-view]:not([hidden]):last-of-type{border-bottom:
 [data-ed]{cursor:pointer}dialog#edx{width:min(520px,92vw)}#edx label{display:grid;gap:4px;margin:10px 0;font-weight:800}#edx .row{margin-top:14px}
 </style></head>
 <body>
+<div id="boot" aria-hidden="true"><img src="icon-192.png" alt=""></div>
+<style>#boot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#2a070a;animation:bootout .3s 8s forwards}#boot img{width:112px;height:112px}@keyframes bootout{to{opacity:0;visibility:hidden}}</style>
+<script>addEventListener('DOMContentLoaded',()=>setTimeout(()=>{const b=document.getElementById('boot');if(b)b.remove()},250));</script>
 <nav class="top"><b class="brand"><img id="logo" alt="">Fazie's Room</b><span><a href="#beranda">Home</a><a href="#tujuan">Goals</a><a href="#materi">Materials</a><a href="#jadwal">Schedule</a><a href="#kalender">Calendar</a><a href="#ipk">GPA</a><a href="#fokus">Study With Me</a><a href="#badge">Achievements</a></span><button class="chip" data-p="cmdopen">Cari · Ctrl K</button></nav>
 <div id="hello" role="status"><img id="helloimg" alt=""><div><b>Halo, Fazie!</b><span>Semangat hari ini. Yuk cek PR dan targetmu.</span></div><button aria-label="Tutup sambutan">✕</button></div>
 <section class="hero" data-view="beranda">
