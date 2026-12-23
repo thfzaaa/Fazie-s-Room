@@ -590,7 +590,8 @@ body[data-grp] main>section[data-view]:not([hidden]):last-of-type{border-bottom:
 const $=s=>document.querySelector(s);
 const KEY='kampusLemon';
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const CATS=[['Pendidikan/Akademik','#d6ecff'],['Magang','#dcf5d5'],['Beasiswa','#F1EBEB'],['Lomba/Kompetisi','#F1EBEB'],['Pelatihan/Bootcamp','#eadfff'],['Kepanitiaan/Volunteer','#F1EBEB']];
+const CATS=[['Pendidikan/Akademik','#d6ecff'],['Magang','#dcf5d5'],['Beasiswa','#F1EBEB'],['Lomba/Kompetisi','#F1EBEB'],['Pelatihan/Bootcamp','#eadfff'],['Kepanitiaan/Volunteer','#F1EBEB'],['Pekerjaan','#F1EBEB'],['Ambassador','#F1EBEB'],['Lainnya','#F1EBEB']];
+function addCats(a){return (Array.isArray(a)?a:[]).map(x=>String(x).replace(/[<>&"']/g,'').trim().slice(0,30)).filter(Boolean).map(n=>{if(!CATS.some(c=>c[0].toLowerCase()===n.toLowerCase()))CATS.push([n,'#F1EBEB']);return n})}
 const STATS=['Baru Nemu','Siapin Berkas','Sudah Daftar','Tahap Seleksi','Lolos/Selesai'];
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -614,10 +615,10 @@ function clean(d){
   if(!d||!Array.isArray(d.goals)||!Array.isArray(d.ops)||typeof d.road!=='object'||!d.road)throw Error('format');
   const list=a=>(Array.isArray(a)?a:[]).map(x=>item(String(x.t),!!x.d));
   const range=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
-  return {...cleanMore(d),focus:+d.focus||0,img:/^data:image\//.test(d.img)?d.img:'',
+  return {...cleanMore(d),cats:addCats(d.cats),focus:+d.focus||0,img:/^data:image\//.test(d.img)?d.img:'',
     goals:d.goals.map(g=>({id:uid(),t:String(g.t),s:list(g.s)})),
     road:Object.fromEntries(Object.entries(d.road).map(([k,v])=>[k,list(v)])),
-    ops:d.ops.map(o=>({id:uid(),n:String(o.n),u:/^https?:\/\//i.test(o.u)?o.u:'',goal:String(o.goal||''),cat:range(o.cat,6),st:range(o.st,5),dl:/^\d{4}-\d\d-\d\d$/.test(o.dl)?o.dl:'',req:list(o.req)}))};
+    ops:d.ops.map(o=>({id:uid(),n:String(o.n),u:/^https?:\/\//i.test(o.u)?o.u:'',goal:String(o.goal||''),cat:range(o.cat,CATS.length),desc:String(o.desc||'').slice(0,1000),st:range(o.st,5),dl:/^\d{4}-\d\d-\d\d$/.test(o.dl)?o.dl:'',req:list(o.req)}))};
 }
 let S, canSave=true;
 try{const raw=localStorage.getItem(KEY);S=raw?clean(JSON.parse(raw)):seed()}
@@ -1640,6 +1641,7 @@ function card(o,isNew){
  +F('Goal title',`<input type="text" data-gf="n" maxlength="100" value="${esc(o.n||'')}" placeholder="e.g. Djarum Beasiswa Plus">`)
  +`<div class="when">${F('Target date',`<input type="date" data-gf="dl" value="${o.dl||''}">`)}${isNew?'':`<div><b class="${soon?'soon':''}">${cdt(o.dl)}</b>${o.dl?` <button type="button" class="link" data-gocal="${o.dl}">📅 View in calendar</button>`:''}</div>`}</div>`
  +`<div class="two">${F('Category',`<select data-gf="cat">${CATS.map((c,i)=>`<option value="${i}" ${i===(o.cat||0)?'selected':''}>${c[0]}</option>`).join('')}</select>`)}${F('Semester',`<select data-gf="sem">${semOpts(o)}</select>`)}</div>`
+ +F('Deskripsi',`<textarea rows="3" data-gf="desc" maxlength="1000">${esc(o.desc||'')}</textarea>`)
  +F('Source link (IG/web)',`<input type="url" data-gf="u" placeholder="https://" value="${esc(o.u||'')}">`)+(o.u?`<a href="${esc(o.u)}" target="_blank" rel="noopener">Open source ↗</a>`:'')
  +`<div class="row"><label class="chip">🖼 Poster<input type="file" accept="image/*" data-gf-file hidden></label><button type="button" class="link" data-gf-rmposter ${src?'':'hidden'}>Remove poster</button></div>`
  +F('Benefits',`<textarea rows="3" data-gf="ben" maxlength="1000" placeholder="e.g. Rp 1.000.000/month, soft skills training, mentoring">${esc(o.ben||'')}</textarea>`)+mig
@@ -1680,7 +1682,7 @@ document.addEventListener('click',e=>{const T=e.target;let b;
  if(b=T.closest('[data-gsave]')){const a=b.closest('.gc'),id=a.dataset.oid,isNew=a.dataset.new==='1';const g=k=>{const el=a.querySelector(`[data-gf="${k}"]`);return el?el.value:''};
   const n=g('n').trim();if(!n){toast('Give your goal a title first');a.querySelector('[data-gf="n"]').focus();return}
   let u=g('u').trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
-  const v={n:n.slice(0,100),u,dl:/^\d{4}-\d\d-\d\d$/.test(g('dl'))?g('dl'):'',cat:Math.max(0,Math.min(5,+g('cat')||0)),sem:Math.max(0,Math.min(12,+g('sem')||0)),ben:g('ben').slice(0,1000),note:g('note').slice(0,500)};
+  const v={n:n.slice(0,100),u,dl:/^\d{4}-\d\d-\d\d$/.test(g('dl'))?g('dl'):'',cat:Math.max(0,Math.min(CATS.length-1,+g('cat')||0)),desc:g('desc').slice(0,1000),sem:Math.max(0,Math.min(12,+g('sem')||0)),ben:g('ben').slice(0,1000),note:g('note').slice(0,500)};
   let o;if(isNew){o={id:uid(),goal:'',st:0,req:[],att:[],ms:[],poster:'',...v};S.ops.push(o);NEWG=null}else{o=S.ops.find(x=>x.id===id);if(!o)return;Object.assign(o,v)}
   if(id in PP){o.poster=PP[id];delete PP[id]}delete DRAFT[id];persist();update();toast('Saved ✓');return}});
 /* milestones */
@@ -1788,7 +1790,7 @@ const cd=dl=>{if(!dl)return'';const n=days(dl);return n<0?'Sudah lewat':n===0?'H
 const lst=(arr,key)=>arr.length?`<ul class="gl">${arr.map(x=>`<li><label><input type="checkbox" data-g="ck" data-i="${x.id}" ${x.d?'checked':''}><span>${esc(x.t)}</span></label>${x.att?`<a class="chip" href="${x.att.data}" download="${esc(x.att.name)}">📎 ${esc(x.att.name.slice(0,16))}</a><button type="button" class="chip" data-g="rra" data-i="${x.id}">✕</button>`:`<label class="chip">📎<input type="file" data-g="ra" data-i="${x.id}" hidden></label>`}</li>`).join('')}</ul>`:'<p class="em">Belum ada data. Klik Edit untuk menambahkan.</p>';
 function view(o){const R=k=>o.req.filter(x=>kind(x)===k),ms=o.ms||[];
 return `<div class="hd">${o.poster?`<img src="${o.poster}" alt="Poster" data-g="zoom" title="Klik untuk perbesar" style="cursor:zoom-in">`:`<div class="ph2">${esc((o.n||'?')[0])}</div>`}<div><h2>${esc(o.n)}</h2><div class="meta"><span>${CATS[o.cat||0][0]}</span><span>${semOf(o)?'Semester '+semOf(o):'Semester otomatis'}</span><span>${STATS[o.st||0]}</span></div><div class="meta"><span class="dd">Deadline: ${fmt(o.dl)}${o.dl?' · '+cd(o.dl):''}</span></div>${o.u?`<a href="${esc(o.u)}" target="_blank" rel="noopener">Buka sumber ↗</a>`:''}</div></div>
-<div class="bd">${o.ben?`<div class="sec"><h4>Benefit</h4><p class="pre">${esc(o.ben)}</p></div>`:''}
+<div class="bd">${o.desc?`<div class="sec"><h4>Deskripsi</h4><p class="pre">${esc(o.desc)}</p></div>`:''}${o.ben?`<div class="sec"><h4>Benefit</h4><p class="pre">${esc(o.ben)}</p></div>`:''}
 <div class="sec"><h4>Syarat Khusus</h4>${lst(R('s'))}</div>
 <div class="sec"><h4>Syarat Administrasi</h4>${lst(R('a'))}</div>
 <div class="sec"><h4>Tahapan Seleksi</h4>${ms.length?`<ol class="st">${ms.map(m=>`<li><label style="display:flex;gap:8px"><input type="checkbox" data-g="ckm" data-i="${m.id}" ${m.d?'checked':''}><span>${esc(m.t)}</span></label></li>`).join('')}</ol>`:'<p class="em">Belum ada data. Klik Edit untuk menambahkan.</p>'}</div>
@@ -1801,6 +1803,7 @@ const so=[0,1,2,3,4,5,6,7,8].map(i=>`<option value="${i}" ${(o.sem||0)===i?'sele
 return `<div class="bd"><h2>${o.id==='new'?'Tambah Goal':'Edit Goal'}</h2><div class="fg"><label class="w">Judul<input name="n" value="${esc(o.n||'')}" maxlength="100" placeholder="mis. Beasiswa Bank Indonesia"></label>
 <label>Deadline<input name="dl" type="date" value="${o.dl||''}"></label><label>Kategori<select name="cat">${CATS.map((c,i)=>`<option value="${i}" ${i===(o.cat||0)?'selected':''}>${c[0]}</option>`).join('')}</select></label>
 <label>Semester<select name="sem">${so}</select></label><label>Status<select name="st">${STATS.map((t,i)=>`<option value="${i}" ${i===(o.st||0)?'selected':''}>${t}</option>`).join('')}</select></label>
+<label class="w">Deskripsi<textarea name="desc" rows="3" maxlength="1000" placeholder="Ceritakan singkat tentang goal ini">${esc(o.desc||'')}</textarea></label>
 <label class="w">Link sumber<input name="u" value="${esc(o.u||'')}" placeholder="https://"></label>
 <label class="w">Poster / logo (maks. 1 MB)<input type="file" name="pf" accept="image/*"></label><button type="button" class="chip" data-g="rmp" style="justify-self:start">Hapus poster</button>
 <label class="w">Benefit<textarea name="ben" rows="3" maxlength="1000">${esc(o.ben||'')}</textarea></label><label class="w">Catatan<textarea name="note" rows="2" maxlength="500">${esc(o.note||'')}</textarea></label></div>
@@ -1809,7 +1812,7 @@ ${L('s','Syarat Khusus',o.req.filter(x=>kind(x)==='s'),'mis. IPK min. 3,00')}${L
 const paint=()=>{const o=O();if(o)dlg.innerHTML=edit?ed(o):view(o)};
 function open_(id,dl){cid=id;edit=id==='new';pend=undefined;dlg.classList.remove('zm');if(edit){const on=D.querySelector('#gsem [data-gs].on'),k=on?+on.dataset.gs:0;NEWO={id:'new',n:'',u:'',goal:'',cat:2,st:0,dl:/^\d{4}-\d\d-\d\d$/.test(dl||'')?dl:'',sem:k>0?k:0,ben:'',note:'',req:[],ms:[],att:[],poster:''}}paint();dlg.showModal();dlg.scrollTop=0}
 function grab(o){const g=n=>dlg.querySelector(`[name=${n}]`);if(!g('n'))return;let u=g('u').value.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
-Object.assign(o,{n:g('n').value.trim()||o.n,dl:g('dl').value,cat:+g('cat').value,sem:+g('sem').value,st:+g('st').value,u,ben:g('ben').value,note:g('note').value});if(pend!==undefined)o.poster=pend;
+Object.assign(o,{n:g('n').value.trim()||o.n,dl:g('dl').value,cat:+g('cat').value,sem:+g('sem').value,st:+g('st').value,u,ben:g('ben').value,note:g('note').value,desc:g('desc').value});if(pend!==undefined)o.poster=pend;
 dlg.querySelectorAll('[data-e]').forEach(i=>{const x=o.req.find(r=>r.id===i.dataset.e)||(o.ms||[]).find(r=>r.id===i.dataset.e);if(x&&i.value.trim())x.t=i.value.trim()})}
 const sv=o=>{if(o.id!=='new')update()};
 D.addEventListener('click',e=>{const t=e.target.closest('[data-tile]');if(t){open_(t.dataset.tile)}});
@@ -1968,5 +1971,28 @@ html:is(#yy,html):is(#xx,html):is(#ww,html) :is(#zz,body) main li>small{opacity:
 if(e.offsetWidth<34||e.offsetHeight<34||e.closest('#cn,[data-cn]'))return;const c=getComputedStyle(e);
 if(/^rgba?\(241, 235, 235(\)|, 0?\.[5-9])/.test(c.backgroundColor)||(e.matches('#moods button,#panels a,.tile,.card,#anchor,#heat,#level')))e.classList.add('box')});
 let t;const later=()=>{clearTimeout(t);t=setTimeout(tag,60)};new MutationObserver(later).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',later);tag();setTimeout(tag,800)})();</script>
+<script id="fz-kategori">(()=>{
+const SEL='select[name=cat],select[data-gf=cat],select[data-fz=cat]';
+const host=document.createElement('div');host.id='won';
+const lv=document.getElementById('level');lv.parentNode.insertBefore(host,lv);
+function addNew(s){let o=s.querySelector('option[value="+"]');if(!o){o=new Option('+ Tambah kategori baru…','+');s.add(o)}}
+function scan(){document.querySelectorAll(SEL).forEach(s=>{addNew(s);if(s.value!=='+')s.dataset.prev=s.value})}
+function won(){const a=S.ops.filter(o=>o.st===4);
+ const html='<h3>Berhasil diraih ('+a.length+')</h3><div class="grid">'+(a.map(o=>`<article class="card"><span class="tag">${esc((CATS[o.cat||0]||CATS[0])[0])}</span><h3>${esc(o.n)}</h3>${o.desc?`<p>${esc(o.desc)}</p>`:''}</article>`).join('')||'<p>Belum ada. Ubah status goal jadi “Lolos/Selesai”, nanti muncul di sini.</p>')+'</div>';
+ if(host.innerHTML!==html)host.innerHTML=html}
+function filter(){const f=document.getElementById('fc'),v=f.value;f.innerHTML=opts(CATS.map(c=>c[0]),'Semua kategori');f.value=v}
+document.addEventListener('change',e=>{const s=e.target;if(!s.matches||!s.matches(SEL))return;
+ if(s.value!=='+'){s.dataset.prev=s.value;return}
+ e.stopImmediatePropagation();
+ const n=(prompt('Nama kategori baru:')||'').replace(/[<>&"']/g,'').trim().slice(0,30);
+ if(!n){s.value=s.dataset.prev||'0';return}
+ if(!CATS.some(c=>c[0].toLowerCase()===n.toLowerCase())){addCats([n]);(S.cats=S.cats||[]).push(n);save()}
+ const i=CATS.findIndex(c=>c[0].toLowerCase()===n.toLowerCase());
+ document.querySelectorAll(SEL).forEach(x=>{CATS.forEach((c,j)=>{if(![...x.options].some(o=>o.value==j))x.add(new Option(c[0],j),x.querySelector('option[value="+"]'))})});
+ filter();s.value=i;s.dispatchEvent(new Event('change',{bubbles:true}))},true);
+const r=render;render=function(){r.apply(this,arguments);won();scan()};
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+filter();won();scan();
+})();</script>
 </body>
 </html>
